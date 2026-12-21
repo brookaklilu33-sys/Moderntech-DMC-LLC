@@ -10,16 +10,13 @@ export function Footer({ onOpenPrivacy }: FooterProps) {
       <div className="mx-auto max-w-[1360px] px-6 md:px-10">
         <div className="grid gap-12 border-b border-white/12 pb-16 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <div className="inline-flex overflow-hidden">
-              <img
-                src={MEDIA_ASSETS.logoStacked}
-                alt="Moderntech DMC"
-                className="h-24 w-auto scale-[1.2] object-contain mix-blend-lighten"
-                loading="lazy"
-                decoding="async"
-                referrerPolicy="no-referrer"
-              />
-            </div>
+            <img
+              src={MEDIA_ASSETS.logoStacked}
+              alt="Moderntech DMC"
+              className="h-20 w-auto object-contain mix-blend-lighten"
+              loading="eager"
+              decoding="async"
+            />
             <p className="mt-6 max-w-xs text-[14px] leading-[1.7] text-white/70">
               {COMPANY_CONTACT.brandName} — {COMPANY_CONTACT.tagline}
             </p>

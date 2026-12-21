@@ -49,7 +49,7 @@ export function Navbar({ onGetProposal }: NavbarProps) {
         {/* Zone 1: Supplied Moderntech DMC Brand Logo */}
         <a
           href="#top"
-          className={`flex shrink-0 items-center overflow-hidden whitespace-nowrap transition-colors focus-visible:rounded ${
+          className={`flex shrink-0 items-center whitespace-nowrap transition-colors focus-visible:rounded ${
             scrolled ? 'bg-[#123E68] px-2.5 py-1.5' : ''
           }`}
           aria-label="Moderntech DMC Home"
@@ -59,11 +59,12 @@ export function Navbar({ onGetProposal }: NavbarProps) {
             alt="Moderntech DMC"
             className={
               scrolled
-                ? 'h-9 w-auto scale-[1.2] object-contain mix-blend-lighten md:h-10'
-                : 'h-12 w-auto scale-[1.2] object-contain mix-blend-lighten md:h-14'
+                ? 'h-9 w-auto object-contain mix-blend-lighten md:h-10'
+                : 'h-12 w-auto object-contain mix-blend-lighten md:h-14'
             }
-            decoding="async"
-            referrerPolicy="no-referrer"
+            loading="eager"
+            fetchPriority="high"
+            decoding="sync"
           />
         </a>
 

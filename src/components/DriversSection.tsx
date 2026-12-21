@@ -42,7 +42,7 @@ export function DriversSection({ onArrangeDriver }: DriversSectionProps) {
             src={MEDIA_ASSETS.driverPersonal247}
             alt="Professional Ethiopian chauffeur in tailored dark suit holding open the door of an executive black Toyota Land Cruiser at dusk"
             className="h-full w-full object-cover object-center"
-            loading="lazy"
+            loading="eager"
             decoding="async"
           />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#123E68]/65 via-[#123E68]/10 to-transparent" />

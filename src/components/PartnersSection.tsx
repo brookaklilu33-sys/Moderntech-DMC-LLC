@@ -13,37 +13,37 @@ const LEFT_PARTNERS: PartnerLogo[] = [
   {
     name: 'Ethiopian Airlines',
     sector: 'Aviation',
-    src: '/src/assets/partners/ethiopian_airlines.svg',
+    src: '/img/partners/ethiopian_airlines.svg',
     scaleClass: 'w-[74px] max-h-10',
   },
   {
     name: 'flydubai',
     sector: 'Aviation',
-    src: '/src/assets/partners/flydubai.svg',
+    src: '/img/partners/flydubai.svg',
     scaleClass: 'w-[74px] max-h-7',
   },
   {
     name: 'Ethiopian Skylight Hotel',
     sector: 'Hospitality',
-    src: '/src/assets/partners/skylight_hotel.png',
+    src: '/img/partners/skylight_hotel.webp',
     scaleClass: 'w-[76px] max-h-10',
   },
   {
     name: 'Hilton Hotels & Resorts',
     sector: 'Hospitality',
-    src: '/src/assets/partners/hilton_hotels.svg',
+    src: '/img/partners/hilton_hotels.svg',
     scaleClass: 'h-9 w-auto max-w-[72px]',
   },
   {
     name: 'telebirr',
     sector: 'Digital Payments',
-    src: '/src/assets/partners/telebirr.png',
+    src: '/img/partners/telebirr.webp',
     scaleClass: 'w-[74px] max-h-11',
   },
   {
     name: 'Safaricom',
     sector: 'Telecom',
-    src: '/src/assets/partners/safaricom.svg',
+    src: '/img/partners/safaricom.svg',
     scaleClass: 'w-[76px] max-h-8',
   },
 ];
@@ -52,37 +52,37 @@ const RIGHT_PARTNERS: PartnerLogo[] = [
   {
     name: 'Commercial Bank of Ethiopia',
     sector: 'Banking',
-    src: '/src/assets/partners/cbe.png',
+    src: '/img/partners/cbe.webp',
     scaleClass: 'h-12 w-auto max-w-[70px]',
   },
   {
     name: 'Dashen Bank',
     sector: 'Banking',
-    src: '/src/assets/partners/dashen_bank.png',
+    src: '/img/partners/dashen_bank.webp',
     scaleClass: 'h-11 w-auto max-w-[70px]',
   },
   {
     name: 'Awash Bank',
     sector: 'Banking',
-    src: '/src/assets/partners/awash_bank.png',
+    src: '/img/partners/awash_bank.webp',
     scaleClass: 'h-11 w-auto max-w-[70px]',
   },
   {
     name: 'Zemen Bank',
     sector: 'Banking',
-    src: '/src/assets/partners/zemen_bank.png',
+    src: '/img/partners/zemen_bank.webp',
     scaleClass: 'w-[76px] max-h-11',
   },
   {
     name: 'Bank of Abyssinia',
     sector: 'Banking',
-    src: '/src/assets/partners/bank_of_abyssinia.png',
+    src: '/img/partners/bank_of_abyssinia.webp',
     scaleClass: 'h-9 w-auto max-w-[70px]',
   },
   {
     name: 'African Union',
     sector: 'Continental Institution',
-    src: '/src/assets/partners/african_union.svg',
+    src: '/img/partners/african_union.svg',
     scaleClass: 'h-11 w-auto max-w-[70px]',
   },
 ];
@@ -130,7 +130,7 @@ function HexLogoTile({
             className={`object-contain transition-transform duration-300 group-hover:scale-110 ${
               partner.scaleClass ?? 'max-h-10 max-w-[74px]'
             }`}
-            loading="lazy"
+            loading="eager"
             decoding="async"
           />
         </div>
@@ -259,9 +259,9 @@ export function PartnersSection() {
                   <img
                     src={MEDIA_ASSETS.logoStacked}
                     alt="Moderntech DMC"
-                    className="h-28 w-auto max-w-none scale-[1.22] object-contain mix-blend-lighten sm:h-32"
+                    className="h-24 w-auto object-contain mix-blend-lighten sm:h-28"
+                    loading="eager"
                     decoding="async"
-                    referrerPolicy="no-referrer"
                   />
                 </div>
               </div>

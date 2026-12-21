@@ -40,9 +40,8 @@ export function ConferenceSection({ onDiscussEvent }: ConferenceSectionProps) {
             src={MEDIA_ASSETS.conferenceHall}
             alt="International conference hall and plenary seating prepared for delegates"
             className="h-full w-full object-cover object-center"
-            loading="lazy"
+            loading="eager"
             decoding="async"
-            referrerPolicy="no-referrer"
           />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#164B7E]/60 via-transparent to-transparent" />
         </div>

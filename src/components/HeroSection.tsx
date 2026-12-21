@@ -17,9 +17,9 @@ export function HeroSection({ onPlanCop32 }: HeroSectionProps) {
           src={MEDIA_ASSETS.heroAddisTower}
           alt="Addis Ababa street view featuring the illuminated Commercial Bank of Ethiopia tower"
           className="h-full w-full object-cover object-[50%_20%]"
+          loading="eager"
           fetchPriority="high"
-          decoding="async"
-          referrerPolicy="no-referrer"
+          decoding="sync"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[#164B7E]/76 via-[#1B527D]/46 to-white/95" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#123E68]/82 via-[#1B527D]/36 to-[#164B7E]/62" />

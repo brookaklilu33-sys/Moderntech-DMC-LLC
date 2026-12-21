@@ -84,7 +84,7 @@ export function FlightsSection({ onFindFlight }: FlightsSectionProps) {
               src={MEDIA_ASSETS.flightsLounge}
               alt="Sunlit international airport business lounge overlooking commercial passenger airliners"
               className="h-full w-full object-cover object-[30%_50%]"
-              loading="lazy"
+              loading="eager"
               decoding="async"
             />
           </div>

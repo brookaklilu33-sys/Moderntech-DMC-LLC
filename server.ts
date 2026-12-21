@@ -405,6 +405,10 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(__dirname, 'dist');
+    const immutableOpts = { maxAge: '1y', immutable: true };
+    app.use('/img', express.static(path.join(distPath, 'img'), immutableOpts));
+    app.use('/assets', express.static(path.join(distPath, 'assets'), immutableOpts));
+    app.use('/src/assets', express.static(path.join(distPath, 'src/assets'), immutableOpts));
     app.use(express.static(distPath));
     app.get('*', (_req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));

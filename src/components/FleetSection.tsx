@@ -66,7 +66,7 @@ export function FleetSection({ onRequestVehicle }: FleetSectionProps) {
               className={`h-full w-full object-cover transition-transform duration-700 hover:scale-[1.02] ${
                 featured.imagePosition ?? 'object-center'
               }`}
-              loading="lazy"
+              loading="eager"
               decoding="async"
             />
           </div>
@@ -122,7 +122,7 @@ export function FleetSection({ onRequestVehicle }: FleetSectionProps) {
                   className={`h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03] ${
                     vehicle.imagePosition ?? 'object-center'
                   }`}
-                  loading="lazy"
+                  loading="eager"
                   decoding="async"
                 />
               </div>
