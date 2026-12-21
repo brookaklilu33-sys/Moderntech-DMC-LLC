@@ -1,0 +1,182 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy-950: #123e68;
+  --color-navy-900: #164b7e;
+  --color-navy-800: #1b527d;
+  --color-navy-700: #25689c;
+  --color-ice: #f3f7fb;
+  --color-gold: #d6ad61;
+  --color-gold-dark: #b98d3c;
+  --color-champagne: #f5ecd9;
+  --color-soft: #f7f9fc;
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-editorial {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid #d6ad61;
+    outline-offset: 2px;
+  }
+}
+
+/* Custom subtle scrollbar for horizontal destination carousel */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes hexFloatA {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes hexFloatB {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+@keyframes centerHexGlow {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 16px 32px rgba(18, 62, 104, 0.24));
+  }
+  50% {
+    transform: scale(1.028);
+    filter: drop-shadow(0 20px 38px rgba(214, 173, 97, 0.42));
+  }
+}
+
+@keyframes planeGlide {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(4px, -2px);
+  }
+}
+
+.animate-hex-float-a {
+  animation: hexFloatA 6.2s ease-in-out infinite;
+}
+
+.animate-hex-float-b {
+  animation: hexFloatB 7.4s ease-in-out infinite;
+}
+
+.animate-center-hex {
+  animation: centerHexGlow 5.5s ease-in-out infinite;
+}
+
+.animate-plane-glide {
+  animation: planeGlide 4.2s ease-in-out infinite;
+}
+
+/* Editorial metallic sheen sweep on primary interactive buttons */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.26) 48%,
+    transparent 76%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.btn-sheen:hover::after {
+  transform: translateX(120%);
+}
+
+/* Sliding fill transition for secondary outlined button */
+.btn-slide-fill {
+  position: relative;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.btn-slide-fill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: #164b7e;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: -1;
+}
+
+.btn-slide-fill:hover::before {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in-up,
+  .animate-hex-float-a,
+  .animate-hex-float-b,
+  .animate-center-hex,
+  .animate-plane-glide {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  .btn-sheen::after,
+  .btn-slide-fill::before {
+    transition: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

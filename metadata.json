@@ -1,0 +1,6 @@
+{
+  "name": "Moderntech DMC",
+  "description": "Your trusted destination management partner in Ethiopia for corporate delegations, executive travel, hospitality, accommodation coordination, and curated experiences.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
