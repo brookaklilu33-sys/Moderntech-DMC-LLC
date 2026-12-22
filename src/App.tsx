@@ -1,25 +1,73 @@
-import { useState } from 'react';
-import { AddisMapSection } from './components/AddisMapSection';
-import { ConferenceSection } from './components/ConferenceSection';
-import { ContactSection, type InquiryPreset } from './components/ContactSection';
+import { Suspense, lazy, useEffect, useState } from 'react';
+import type { InquiryPreset } from './components/ContactSection';
 import { Cop32Section } from './components/Cop32Section';
-import { DriversSection } from './components/DriversSection';
-import { FleetSection } from './components/FleetSection';
-import { FlightsSection } from './components/FlightsSection';
 import { Footer } from './components/Footer';
 import { HeroSection } from './components/HeroSection';
 import { HotelsSection } from './components/HotelsSection';
 import { Navbar } from './components/Navbar';
-import { PartnersSection } from './components/PartnersSection';
-import { PrivacyModal } from './components/PrivacyModal';
-import { ProcessSection } from './components/ProcessSection';
 import { QuotaBanner } from './components/QuotaBanner';
-import { ValueJourneySection } from './components/ValueJourneySection';
-import { VipConciergeSection } from './components/VipConciergeSection';
+import { scheduleIdleImageWarmup } from './utils/preloadImages';
+
+// Code-split below-the-fold sections (including the Google Maps SDK bundle)
+// so new devices download and render the hero immediately.
+const FleetSection = lazy(() =>
+  import('./components/FleetSection').then((m) => ({ default: m.FleetSection }))
+);
+const DriversSection = lazy(() =>
+  import('./components/DriversSection').then((m) => ({ default: m.DriversSection }))
+);
+const VipConciergeSection = lazy(() =>
+  import('./components/VipConciergeSection').then((m) => ({
+    default: m.VipConciergeSection,
+  }))
+);
+const FlightsSection = lazy(() =>
+  import('./components/FlightsSection').then((m) => ({ default: m.FlightsSection }))
+);
+const ValueJourneySection = lazy(() =>
+  import('./components/ValueJourneySection').then((m) => ({
+    default: m.ValueJourneySection,
+  }))
+);
+const ConferenceSection = lazy(() =>
+  import('./components/ConferenceSection').then((m) => ({
+    default: m.ConferenceSection,
+  }))
+);
+const AddisMapSection = lazy(() =>
+  import('./components/AddisMapSection').then((m) => ({ default: m.AddisMapSection }))
+);
+const ProcessSection = lazy(() =>
+  import('./components/ProcessSection').then((m) => ({ default: m.ProcessSection }))
+);
+const PartnersSection = lazy(() =>
+  import('./components/PartnersSection').then((m) => ({ default: m.PartnersSection }))
+);
+const ContactSection = lazy(() =>
+  import('./components/ContactSection').then((m) => ({ default: m.ContactSection }))
+);
+const PrivacyModal = lazy(() =>
+  import('./components/PrivacyModal').then((m) => ({ default: m.PrivacyModal }))
+);
+
+function SectionFallback({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
+  return (
+    <div
+      className={`min-h-[360px] w-full ${
+        tone === 'dark' ? 'skeleton-shimmer-dark' : 'skeleton-shimmer-light'
+      }`}
+      aria-hidden="true"
+    />
+  );
+}
 
 export default function App() {
   const [inquiryPreset, setInquiryPreset] = useState<InquiryPreset | null>(null);
   const [privacyOpen, setPrivacyOpen] = useState(false);
+
+  useEffect(() => {
+    scheduleIdleImageWarmup();
+  }, []);
 
   const scrollToContact = (preset?: Omit<InquiryPreset, 'stamp'>) => {
     if (preset) {
@@ -77,64 +125,88 @@ export default function App() {
           }
         />
 
-        <FleetSection
-          onRequestVehicle={(vehicleServiceLabel) =>
-            scrollToContact({
-              services: [vehicleServiceLabel, 'Personal driver'],
-            })
-          }
-        />
+        <Suspense fallback={<SectionFallback tone="dark" />}>
+          <FleetSection
+            onRequestVehicle={(vehicleServiceLabel) =>
+              scrollToContact({
+                services: [vehicleServiceLabel, 'Personal driver'],
+              })
+            }
+          />
+        </Suspense>
 
-        <DriversSection
-          onArrangeDriver={() =>
-            scrollToContact({
-              services: ['Personal driver', 'Airport pickup'],
-            })
-          }
-        />
+        <Suspense fallback={<SectionFallback tone="light" />}>
+          <DriversSection
+            onArrangeDriver={() =>
+              scrollToContact({
+                services: ['Personal driver', 'Airport pickup'],
+              })
+            }
+          />
+        </Suspense>
 
-        <VipConciergeSection
-          onRequestConcierge={() =>
-            scrollToContact({
-              services: [
-                'Corporate hospitality',
-                'Airport pickup',
-                'Personal driver',
-                'Toyota Land Cruiser',
-              ],
-            })
-          }
-        />
+        <Suspense fallback={<SectionFallback tone="dark" />}>
+          <VipConciergeSection
+            onRequestConcierge={() =>
+              scrollToContact({
+                services: [
+                  'Corporate hospitality',
+                  'Airport pickup',
+                  'Personal driver',
+                  'Toyota Land Cruiser',
+                ],
+              })
+            }
+          />
+        </Suspense>
 
-        <FlightsSection
-          onFindFlight={() =>
-            scrollToContact({
-              services: ['International flight assistance'],
-            })
-          }
-        />
+        <Suspense fallback={<SectionFallback tone="light" />}>
+          <FlightsSection
+            onFindFlight={() =>
+              scrollToContact({
+                services: ['International flight assistance'],
+              })
+            }
+          />
+        </Suspense>
 
-        <ValueJourneySection />
+        <Suspense fallback={<SectionFallback tone="light" />}>
+          <ValueJourneySection />
+        </Suspense>
 
-        <ConferenceSection
-          onDiscussEvent={() =>
-            scrollToContact({
-              services: ['Meeting and event support', 'Conference transportation'],
-            })
-          }
-        />
+        <Suspense fallback={<SectionFallback tone="light" />}>
+          <ConferenceSection
+            onDiscussEvent={() =>
+              scrollToContact({
+                services: ['Meeting and event support', 'Conference transportation'],
+              })
+            }
+          />
+        </Suspense>
 
-        <AddisMapSection />
+        <Suspense fallback={<SectionFallback tone="light" />}>
+          <AddisMapSection />
+        </Suspense>
 
-        <ProcessSection />
+        <Suspense fallback={<SectionFallback tone="dark" />}>
+          <ProcessSection />
+        </Suspense>
 
-        <PartnersSection />
+        <Suspense fallback={<SectionFallback tone="light" />}>
+          <PartnersSection />
+        </Suspense>
 
-        <ContactSection preset={inquiryPreset} />
+        <Suspense fallback={<SectionFallback tone="light" />}>
+          <ContactSection preset={inquiryPreset} />
+        </Suspense>
       </main>
 
       <Footer onOpenPrivacy={() => setPrivacyOpen(true)} />
-      <PrivacyModal open={privacyOpen} onClose={() => setPrivacyOpen(false)} />
+      {privacyOpen && (
+        <Suspense fallback={null}>
+          <PrivacyModal open={privacyOpen} onClose={() => setPrivacyOpen(false)} />
+        </Suspense>
+      )}
     </div>
   );
 }

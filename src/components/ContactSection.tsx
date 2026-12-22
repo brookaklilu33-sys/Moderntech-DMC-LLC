@@ -11,6 +11,7 @@ import {
   type InquiryPayload,
   type InquiryResult,
 } from '../services/inquiryService';
+import { useInView } from '../hooks/useInView';
 
 export interface InquiryPreset {
   services?: string[];
@@ -48,6 +49,7 @@ export function ContactSection({ preset }: ContactSectionProps) {
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<InquiryResult | null>(null);
   const [copied, setCopied] = useState(false);
+  const { ref: sectionRef, inView } = useInView<HTMLDivElement>(0.1);
 
   useEffect(() => {
     if (!preset) return;
@@ -174,10 +176,10 @@ export function ContactSection({ preset }: ContactSectionProps) {
       className="bg-[#F3F7FB] py-24 text-[#123E68] md:py-32"
       aria-labelledby="contact-heading"
     >
-      <div className="mx-auto max-w-[1360px] px-6 md:px-10">
+      <div ref={sectionRef} className="mx-auto max-w-[1360px] px-6 md:px-10">
         <div className="grid gap-12 lg:grid-cols-12">
           {/* Left editorial briefing column */}
-          <div className="lg:col-span-4">
+          <div className={`corp-reveal lg:col-span-4 ${inView ? 'is-visible' : ''}`}>
             <p className="text-[11px] font-semibold tracking-[0.18em] text-[#B88D3E] uppercase">
               Request a Coordinated Proposal
             </p>
@@ -222,7 +224,12 @@ export function ContactSection({ preset }: ContactSectionProps) {
           </div>
 
           {/* Right structured inquiry form */}
-          <div className="bg-white p-7 shadow-sm sm:p-10 lg:col-span-8">
+          <div
+            className={`corp-reveal bg-white p-7 shadow-[0_12px_36px_rgba(18,62,104,0.06)] sm:p-10 lg:col-span-8 ${
+              inView ? 'is-visible' : ''
+            }`}
+            style={{ transitionDelay: '120ms' }}
+          >
             {result ? (
               <div className="space-y-6">
                 <div className="border-b border-[#123E68]/12 pb-6">
@@ -596,10 +603,13 @@ export function ContactSection({ preset }: ContactSectionProps) {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="inline-flex cursor-pointer items-center justify-center gap-3 bg-[#164B7E] px-8 py-4 text-[12.5px] font-semibold tracking-[0.14em] text-white uppercase transition-colors hover:bg-[#123E68] disabled:opacity-60"
+                    className="btn-sheen group inline-flex cursor-pointer items-center justify-center gap-3 bg-[#164B7E] px-8 py-4 text-[12.5px] font-semibold tracking-[0.14em] text-white uppercase shadow-[0_8px_20px_rgba(22,75,126,0.18)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#123E68] active:scale-[0.98] disabled:opacity-60"
                   >
                     {submitting ? 'Sending Request...' : 'Get My Proposal'}
-                    <ArrowRight className="h-4 w-4 text-[#D6AD61]" aria-hidden="true" />
+                    <ArrowRight
+                      className="h-4 w-4 text-[#D6AD61] transition-transform duration-300 group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
                   </button>
                 </div>
               </form>

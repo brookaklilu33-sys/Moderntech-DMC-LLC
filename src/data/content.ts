@@ -15,6 +15,30 @@ export const MEDIA_ASSETS = {
   conferenceHall: '/img/conference-hall.webp',
 } as const;
 
+export const IMAGE_META = {
+  logoStacked: { width: 320, height: 360 },
+  heroAddisTower: {
+    width: 768,
+    height: 1024,
+    srcSet: '/img/hero-addis-480.webp 480w, /img/hero-addis.webp 768w',
+  },
+  driverPersonal247: {
+    width: 1200,
+    height: 670,
+    srcSet: '/img/driver-personal-640.webp 640w, /img/driver-personal.webp 1200w',
+  },
+  flightsLounge: {
+    width: 1040,
+    height: 580,
+    srcSet: '/img/flights-lounge-640.webp 640w, /img/flights-lounge.webp 1040w',
+  },
+  conferenceHall: {
+    width: 1200,
+    height: 670,
+    srcSet: '/img/conference-hall-640.webp 640w, /img/conference-hall.webp 1200w',
+  },
+} as const;
+
 export const COMPANY_CONTACT = {
   brandName: 'Moderntech DMC',
   tagline: 'Everything Addis Ababa. One Trusted Partner.',
@@ -88,6 +112,9 @@ export interface HotelExample {
   district: string;
   description: string;
   image?: string;
+  imageSrcSet?: string;
+  imageWidth: number;
+  imageHeight: number;
   imageAlt: string;
   imagePosition?: string;
   officialGalleryUrl: string;
@@ -107,6 +134,9 @@ export const HOTEL_NETWORK_EXAMPLES: HotelExample[] = [
     description:
       'Landmark luxury hotel in central Addis Ababa featuring formal gardens, the iconic musical fountain courtyard, and meeting spaces suited for VIPs and high-level institutional stays.',
     image: MEDIA_ASSETS.hotelSheraton,
+    imageSrcSet: '/img/hotel-sheraton-480.webp 480w, /img/hotel-sheraton.webp 800w',
+    imageWidth: 800,
+    imageHeight: 600,
     imageAlt:
       'Actual exterior courtyard and musical fountain of Sheraton Addis on Taitu Street, Addis Ababa',
     imagePosition: 'object-center',
@@ -126,6 +156,9 @@ export const HOTEL_NETWORK_EXAMPLES: HotelExample[] = [
     description:
       'Major contemporary hotel complex adjacent to Bole International Airport offering extensive guest rooms, dining venues, and large conference facilities for international delegations.',
     image: MEDIA_ASSETS.hotelSkylight,
+    imageSrcSet: '/img/hotel-skylight-480.webp 480w, /img/hotel-skylight.webp 800w',
+    imageWidth: 800,
+    imageHeight: 533,
     imageAlt:
       'Actual main building facade and entrance canopy of Ethiopian Skylight Hotel in the Bole International Airport area, Addis Ababa',
     imagePosition: 'object-center',
@@ -144,6 +177,9 @@ export const HOTEL_NETWORK_EXAMPLES: HotelExample[] = [
     description:
       'Established garden-set international hotel on Menelik II Avenue with distinctive Ethiopian-inspired architecture, outdoor grounds, and convenient access to ministries and embassies.',
     image: MEDIA_ASSETS.hotelHilton,
+    imageSrcSet: '/img/hotel-hilton-480.webp 480w, /img/hotel-hilton.webp 760w',
+    imageWidth: 760,
+    imageHeight: 534,
     imageAlt:
       'Actual exterior facade, balconies, colonnade, and gardens of Hilton Addis Ababa on Menelik II Avenue',
     imagePosition: 'object-top',
@@ -162,6 +198,9 @@ export const HOTEL_NETWORK_EXAMPLES: HotelExample[] = [
     description:
       'Contemporary international business hotel positioned at Meskel Square, connecting delegates directly with Kazanchis, UNECA, and central Addis Ababa conference districts.',
     image: MEDIA_ASSETS.hotelHyatt,
+    imageSrcSet: '/img/hotel-hyatt-480.webp 480w, /img/hotel-hyatt.webp 800w',
+    imageWidth: 800,
+    imageHeight: 450,
     imageAlt:
       'Actual night exterior view of Hyatt Regency Addis Ababa at Meskel Square showing illuminated signage and main facade',
     imagePosition: 'object-[40%_50%]',
@@ -199,6 +238,9 @@ export interface FleetCategory {
   inquiryServiceLabel: string;
   description: string;
   image: string;
+  imageSrcSet: string;
+  imageWidth: number;
+  imageHeight: number;
   imageAlt: string;
   imagePosition?: string;
   idealFor: string;
@@ -215,6 +257,10 @@ export const FLEET_CATEGORIES: FleetCategory[] = [
     description:
       'Premium SUVs with professional drivers, suitable for executives, VIP guests, and visiting delegations navigating Addis Ababa.',
     image: MEDIA_ASSETS.fleetLandCruiser,
+    imageSrcSet:
+      '/img/fleet-land-cruiser-640.webp 640w, /img/fleet-land-cruiser.webp 1040w',
+    imageWidth: 1040,
+    imageHeight: 777,
     imageAlt:
       'White Toyota Land Cruiser 300 Series SUV with a professional Ethiopian driver in modern Addis Ababa',
     imagePosition: 'object-[50%_68%]',
@@ -230,6 +276,9 @@ export const FLEET_CATEGORIES: FleetCategory[] = [
     description:
       'Comfortable and practical executive vehicles for corporate transportation, diplomatic meetings, and multi-stop daily schedules.',
     image: MEDIA_ASSETS.fleetPrado,
+    imageSrcSet: '/img/fleet-prado-480.webp 480w, /img/fleet-prado.webp 860w',
+    imageWidth: 860,
+    imageHeight: 642,
     imageAlt:
       'Dark charcoal Toyota Land Cruiser Prado arriving at a contemporary hotel portico in Addis Ababa',
     imagePosition: 'object-[50%_72%]',
@@ -244,6 +293,9 @@ export const FLEET_CATEGORIES: FleetCategory[] = [
     description:
       'Comfortable sedans coordinated for individual business travelers, bilateral meetings, and direct airport transfers.',
     image: MEDIA_ASSETS.fleetSedan,
+    imageSrcSet: '/img/fleet-sedan-480.webp 480w, /img/fleet-sedan.webp 860w',
+    imageWidth: 860,
+    imageHeight: 642,
     imageAlt:
       'Silver executive Toyota sedan on a palm-lined diplomatic avenue in Addis Ababa',
     imagePosition: 'object-[50%_76%]',
@@ -258,6 +310,9 @@ export const FLEET_CATEGORIES: FleetCategory[] = [
     description:
       'Spacious passenger vans including Toyota HiAce options for families, small teams, airport arrivals, and compact working groups.',
     image: MEDIA_ASSETS.fleetHiace,
+    imageSrcSet: '/img/fleet-hiace-480.webp 480w, /img/fleet-hiace.webp 860w',
+    imageWidth: 860,
+    imageHeight: 642,
     imageAlt:
       'White Toyota HiAce passenger van with airport coordinator outside Bole International Airport arrivals',
     imagePosition: 'object-[50%_62%]',
@@ -272,6 +327,9 @@ export const FLEET_CATEGORIES: FleetCategory[] = [
     description:
       'Toyota Coaster minibuses and larger group buses arranged for conference participants, large delegations, and scheduled shuttle loops.',
     image: MEDIA_ASSETS.fleetCoaster,
+    imageSrcSet: '/img/fleet-coaster-480.webp 480w, /img/fleet-coaster.webp 860w',
+    imageWidth: 860,
+    imageHeight: 642,
     imageAlt:
       'White Toyota Coaster group shuttle bus boarding corporate delegates in Addis Ababa',
     imagePosition: 'object-[50%_68%]',
@@ -347,6 +405,12 @@ export interface AddisDistrict {
   category: string;
   searchQuery: string;
   summary: string;
+  image: string;
+  imageSrcSet: string;
+  imageWidth: number;
+  imageHeight: number;
+  imageAlt: string;
+  imagePosition?: string;
 }
 
 // Note: Coordinates, addresses, and Maps URIs are resolved dynamically via Google Maps Places API (New).
@@ -358,6 +422,13 @@ export const ADDIS_DISTRICTS: AddisDistrict[] = [
     searchQuery: 'Addis Ababa Bole International Airport, Ethiopia',
     summary:
       'Main international arrival hub where our coordinated pickups, flight tracking, and group transfer staging begin.',
+    image: '/img/districts/bole-airport.webp',
+    imageSrcSet:
+      '/img/districts/bole-airport-400.webp 400w, /img/districts/bole-airport.webp 760w',
+    imageWidth: 760,
+    imageHeight: 500,
+    imageAlt: 'Ethiopian Airlines aircraft parked on the tarmac at Bole International Airport, Addis Ababa',
+    imagePosition: 'object-center',
   },
   {
     id: 'bole-district',
@@ -366,6 +437,13 @@ export const ADDIS_DISTRICTS: AddisDistrict[] = [
     searchQuery: 'Bole, Addis Ababa, Ethiopia',
     summary:
       'Primary commercial corridor featuring international business hotels, dining venues, airlines, and quick airport access.',
+    image: '/img/districts/bole-district.webp',
+    imageSrcSet:
+      '/img/districts/bole-district-400.webp 400w, /img/districts/bole-district.webp 760w',
+    imageWidth: 760,
+    imageHeight: 500,
+    imageAlt: 'Bole Road commercial corridor and business offices in Addis Ababa',
+    imagePosition: 'object-center',
   },
   {
     id: 'kazanchis',
@@ -374,6 +452,13 @@ export const ADDIS_DISTRICTS: AddisDistrict[] = [
     searchQuery: 'Kazanchis, Addis Ababa, Ethiopia',
     summary:
       'Strategic diplomatic quarter adjacent to international agencies, leading five-star hotels, and executive meeting venues.',
+    image: '/img/districts/kazanchis.webp',
+    imageSrcSet:
+      '/img/districts/kazanchis-400.webp 400w, /img/districts/kazanchis.webp 760w',
+    imageWidth: 760,
+    imageHeight: 500,
+    imageAlt: 'Illuminated modern skyline tower and boulevard in central Addis Ababa',
+    imagePosition: 'object-center',
   },
   {
     id: 'uneca',
@@ -382,6 +467,13 @@ export const ADDIS_DISTRICTS: AddisDistrict[] = [
     searchQuery: 'United Nations Economic Commission for Africa, Addis Ababa, Ethiopia',
     summary:
       'Flagship continental conference venue area hosting major diplomatic summits, multilateral briefings, and high-level delegations.',
+    image: '/img/districts/uneca.webp',
+    imageSrcSet:
+      '/img/districts/uneca-400.webp 400w, /img/districts/uneca.webp 760w',
+    imageWidth: 760,
+    imageHeight: 500,
+    imageAlt: 'Plenary Hall at the United Nations Economic Commission for Africa in Addis Ababa during the AU Summit',
+    imagePosition: 'object-center',
   },
   {
     id: 'meskel-square',
@@ -390,6 +482,13 @@ export const ADDIS_DISTRICTS: AddisDistrict[] = [
     searchQuery: 'Meskel Square, Addis Ababa, Ethiopia',
     summary:
       'Central intersection linking Bole, Kazanchis, and the historic core—key orientation hub for city-wide shuttle scheduling.',
+    image: '/img/districts/meskel-square.webp',
+    imageSrcSet:
+      '/img/districts/meskel-square-400.webp 400w, /img/districts/meskel-square.webp 760w',
+    imageWidth: 760,
+    imageHeight: 500,
+    imageAlt: 'Meskel Square intersection and Addis Ababa Light Rail line in central Addis Ababa',
+    imagePosition: 'object-center',
   },
   {
     id: 'convention-centre',
@@ -398,6 +497,13 @@ export const ADDIS_DISTRICTS: AddisDistrict[] = [
     searchQuery: 'Addis Ababa International Convention Centre, Ethiopia',
     summary:
       'Major exhibition and convention district supporting large-scale trade events, international forums, and group transport logistics.',
+    image: '/img/districts/convention-centre.webp',
+    imageSrcSet:
+      '/img/districts/convention-centre-400.webp 400w, /img/districts/convention-centre.webp 760w',
+    imageWidth: 760,
+    imageHeight: 500,
+    imageAlt: 'Millennium Hall major exhibition and convention venue facade in Addis Ababa',
+    imagePosition: 'object-center',
   },
   {
     id: 'national-museum',
@@ -406,6 +512,13 @@ export const ADDIS_DISTRICTS: AddisDistrict[] = [
     searchQuery: 'National Museum of Ethiopia, Addis Ababa',
     summary:
       'Renowned Addis Ababa cultural institution suited for curated half-day delegate breaks and hosted visitor hospitality.',
+    image: '/img/districts/national-museum.webp',
+    imageSrcSet:
+      '/img/districts/national-museum-400.webp 400w, /img/districts/national-museum.webp 760w',
+    imageWidth: 760,
+    imageHeight: 500,
+    imageAlt: 'Main entrance and mosaic facade of the National Museum of Ethiopia in Addis Ababa',
+    imagePosition: 'object-top',
   },
   {
     id: 'diplomatic-area',
@@ -414,6 +527,13 @@ export const ADDIS_DISTRICTS: AddisDistrict[] = [
     searchQuery: 'Old Airport, Addis Ababa, Ethiopia',
     summary:
       'Established diplomatic and residential district hosting embassies, international NGOs, and private executive residences.',
+    image: '/img/districts/diplomatic-area.webp',
+    imageSrcSet:
+      '/img/districts/diplomatic-area-400.webp 400w, /img/districts/diplomatic-area.webp 760w',
+    imageWidth: 760,
+    imageHeight: 500,
+    imageAlt: 'African Union Headquarters complex in the diplomatic quarter of Addis Ababa',
+    imagePosition: 'object-center',
   },
 ];
 

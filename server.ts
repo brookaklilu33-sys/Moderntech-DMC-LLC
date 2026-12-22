@@ -409,8 +409,9 @@ async function startServer() {
     app.use('/img', express.static(path.join(distPath, 'img'), immutableOpts));
     app.use('/assets', express.static(path.join(distPath, 'assets'), immutableOpts));
     app.use('/src/assets', express.static(path.join(distPath, 'src/assets'), immutableOpts));
-    app.use(express.static(distPath));
+    app.use(express.static(distPath, { index: false }));
     app.get('*', (_req, res) => {
+      res.setHeader('Cache-Control', 'no-cache');
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }

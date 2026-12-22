@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
-import { MEDIA_ASSETS } from '../data/content';
+import { IMAGE_META, MEDIA_ASSETS } from '../data/content';
 
 interface NavbarProps {
   onGetProposal: () => void;
@@ -17,10 +17,17 @@ const NAV_LINKS = [
 
 export function Navbar({ onGetProposal }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
+  const [progress, setProgress] = useState(0);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 36);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 36);
+      const max =
+        document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(max > 0 ? Math.min(1, Math.max(0, y / max)) : 0);
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -46,22 +53,29 @@ export function Navbar({ onGetProposal }: NavbarProps) {
       }`}
     >
       <div className="mx-auto flex h-20 max-w-[1360px] items-center justify-between gap-8 px-6 md:px-10">
-        {/* Zone 1: Supplied Moderntech DMC Brand Logo */}
+        {/* Zone 1: Supplied Moderntech DMC Brand Logo (animated) */}
         <a
           href="#top"
-          className={`flex shrink-0 items-center whitespace-nowrap transition-colors focus-visible:rounded ${
-            scrolled ? 'bg-[#123E68] px-2.5 py-1.5' : ''
+          className={`logo-sheen group relative flex shrink-0 items-center whitespace-nowrap border transition-all duration-300 hover:scale-[1.04] focus-visible:rounded ${
+            scrolled
+              ? 'border-[#D6AD61]/45 bg-[#123E68] px-3 py-1.5 shadow-[0_6px_18px_rgba(18,62,104,0.2)] hover:border-[#D6AD61]'
+              : 'border-white/20 bg-[#0F3559]/45 px-2.5 py-1 hover:border-[#D6AD61]/80 hover:bg-[#123E68]/70'
           }`}
           aria-label="Moderntech DMC Home"
         >
+          {/* Animated champagne-gold bottom underline accent */}
+          <span
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] origin-left scale-x-50 bg-[#D6AD61] transition-transform duration-500 ease-out group-hover:scale-x-100"
+            aria-hidden="true"
+          />
           <img
             src={MEDIA_ASSETS.logoStacked}
             alt="Moderntech DMC"
-            className={
-              scrolled
-                ? 'h-9 w-auto object-contain mix-blend-lighten md:h-10'
-                : 'h-12 w-auto object-contain mix-blend-lighten md:h-14'
-            }
+            width={IMAGE_META.logoStacked.width}
+            height={IMAGE_META.logoStacked.height}
+            className={`relative z-10 w-auto object-contain mix-blend-lighten transition-all duration-300 group-hover:brightness-110 ${
+              scrolled ? 'h-9 md:h-10' : 'h-11 md:h-13'
+            }`}
             loading="eager"
             fetchPriority="high"
             decoding="sync"
@@ -150,6 +164,13 @@ export function Navbar({ onGetProposal }: NavbarProps) {
           </button>
         </div>
       )}
+
+      {/* Subtle corporate scroll progress hairline */}
+      <div
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left bg-[#D6AD61]/90 transition-transform duration-150 ease-out"
+        style={{ transform: `scaleX(${progress})` }}
+        aria-hidden="true"
+      />
     </header>
   );
 }

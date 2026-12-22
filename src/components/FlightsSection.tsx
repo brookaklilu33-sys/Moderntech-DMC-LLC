@@ -1,12 +1,19 @@
 import { ArrowRight, Check, Plane } from 'lucide-react';
-import { AIRLINE_OPTIONS, FLIGHT_SERVICES, MEDIA_ASSETS } from '../data/content';
+import {
+  AIRLINE_OPTIONS,
+  FLIGHT_SERVICES,
+  IMAGE_META,
+  MEDIA_ASSETS,
+} from '../data/content';
 import { useInView } from '../hooks/useInView';
+import { ShimmerImage } from './ShimmerImage';
 
 interface FlightsSectionProps {
   onFindFlight: () => void;
 }
 
 export function FlightsSection({ onFindFlight }: FlightsSectionProps) {
+  const { ref: sectionRef, inView: sectionInView } = useInView<HTMLDivElement>(0.12);
   const { ref: airlinesRef, inView: airlinesInView } = useInView<HTMLDivElement>(0.2);
 
   return (
@@ -15,8 +22,12 @@ export function FlightsSection({ onFindFlight }: FlightsSectionProps) {
       className="bg-[#F3F7FB] py-24 text-[#123E68] md:py-32"
       aria-labelledby="flights-heading"
     >
-      <div className="mx-auto max-w-[1360px] px-6 md:px-10">
-        <div className="grid gap-10 pb-12 lg:grid-cols-12 lg:items-end">
+      <div ref={sectionRef} className="mx-auto max-w-[1360px] px-6 md:px-10">
+        <div
+          className={`corp-reveal grid gap-10 pb-12 lg:grid-cols-12 lg:items-end ${
+            sectionInView ? 'is-visible' : ''
+          }`}
+        >
           <div className="lg:col-span-7">
             <p className="text-[11px] font-semibold tracking-[0.18em] text-[#B88D3E] uppercase">
               Air Tickets &amp; Flight Arrangements
@@ -79,12 +90,22 @@ export function FlightsSection({ onFindFlight }: FlightsSectionProps) {
 
         <div className="grid gap-10 lg:grid-cols-12 lg:items-stretch">
           {/* 16:9 business travel lounge visual */}
-          <div className="relative aspect-[16/9] overflow-hidden bg-[#123E68] lg:col-span-7 lg:aspect-auto lg:min-h-[380px]">
-            <img
+          <div
+            className={`corp-reveal relative aspect-[16/9] overflow-hidden bg-[#123E68] lg:col-span-7 lg:aspect-auto lg:min-h-[380px] ${
+              sectionInView ? 'is-visible' : ''
+            }`}
+            style={{ transitionDelay: '140ms' }}
+          >
+            <ShimmerImage
               src={MEDIA_ASSETS.flightsLounge}
+              srcSet={IMAGE_META.flightsLounge.srcSet}
+              sizes="(max-width: 1023px) 100vw, 58vw"
+              width={IMAGE_META.flightsLounge.width}
+              height={IMAGE_META.flightsLounge.height}
               alt="Sunlit international airport business lounge overlooking commercial passenger airliners"
-              className="h-full w-full object-cover object-[30%_50%]"
-              loading="eager"
+              shimmerTone="dark"
+              className="object-cover object-[30%_50%] transition-transform duration-700 hover:scale-[1.02]"
+              loading="lazy"
               decoding="async"
             />
           </div>
@@ -96,10 +117,13 @@ export function FlightsSection({ onFindFlight }: FlightsSectionProps) {
                 Flight Coordination Scope
               </p>
               <ul className="space-y-3">
-                {FLIGHT_SERVICES.map((service) => (
+                {FLIGHT_SERVICES.map((service, idx) => (
                   <li
                     key={service}
-                    className="flex items-start gap-3 border-b border-[#123E68]/10 pb-2.5 text-[14px] leading-[1.55] text-[#123E68]/82"
+                    className={`corp-reveal-subtle flex items-start gap-3 border-b border-[#123E68]/10 pb-2.5 text-[14px] leading-[1.55] text-[#123E68]/82 ${
+                      sectionInView ? 'is-visible' : ''
+                    }`}
+                    style={{ transitionDelay: `${sectionInView ? 180 + idx * 45 : 0}ms` }}
                   >
                     <Check
                       className="mt-0.5 h-4 w-4 shrink-0 text-[#B88D3E]"
@@ -115,10 +139,13 @@ export function FlightsSection({ onFindFlight }: FlightsSectionProps) {
               <button
                 type="button"
                 onClick={onFindFlight}
-                className="inline-flex cursor-pointer items-center gap-3 bg-[#164B7E] px-7 py-3.5 text-[12px] font-semibold tracking-[0.14em] text-white uppercase transition-colors hover:bg-[#123E68]"
+                className="btn-sheen group inline-flex cursor-pointer items-center gap-3 bg-[#164B7E] px-7 py-3.5 text-[12px] font-semibold tracking-[0.14em] text-white uppercase transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#123E68] active:scale-[0.98]"
               >
                 Find My Flight
-                <ArrowRight className="h-4 w-4 text-[#D6AD61]" aria-hidden="true" />
+                <ArrowRight
+                  className="h-4 w-4 text-[#D6AD61] transition-transform duration-300 group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
               </button>
               <p className="mt-4 text-[12px] leading-[1.6] text-[#123E68]/52">
                 Airlines listed above represent available routing options for booking

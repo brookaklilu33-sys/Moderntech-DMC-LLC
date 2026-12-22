@@ -1,12 +1,20 @@
 import { PROCESS_STEPS } from '../data/content';
+import { useInView } from '../hooks/useInView';
 
 export function ProcessSection() {
+  const { ref: processRef, inView: processInView } = useInView<HTMLDivElement>(0.15);
+  const { ref: quoteRef, inView: quoteInView } = useInView<HTMLDivElement>(0.2);
+
   return (
     <>
       {/* 4-Step Addis Ababa Service Process */}
       <section id="process" className="bg-white py-24 text-[#164B7E] md:py-28">
-        <div className="mx-auto max-w-[1360px] px-6 md:px-10">
-          <div className="mb-14 grid gap-8 lg:grid-cols-12 lg:items-end">
+        <div ref={processRef} className="mx-auto max-w-[1360px] px-6 md:px-10">
+          <div
+            className={`corp-reveal mb-14 grid gap-8 lg:grid-cols-12 lg:items-end ${
+              processInView ? 'is-visible' : ''
+            }`}
+          >
             <div className="lg:col-span-7">
               <p className="mb-5 text-[12px] font-medium tracking-[0.16em] text-[#123E68] uppercase">
                 + Our Service Process
@@ -27,11 +35,21 @@ export function ProcessSection() {
           </div>
 
           <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4 lg:gap-8">
-            {PROCESS_STEPS.map((step) => (
+            {PROCESS_STEPS.map((step, idx) => (
               <div
                 key={step.number}
-                className="flex flex-col border-t border-[#D6AD61] pt-6"
+                className={`corp-reveal corp-card-lift relative flex flex-col pt-6 ${
+                  processInView ? 'is-visible' : ''
+                }`}
+                style={{ transitionDelay: `${processInView ? 120 + idx * 100 : 0}ms` }}
               >
+                <span
+                  className={`corp-rule-draw absolute inset-x-0 top-0 h-px bg-[#D6AD61] ${
+                    processInView ? 'is-visible' : ''
+                  }`}
+                  style={{ transitionDelay: `${processInView ? 100 + idx * 100 : 0}ms` }}
+                  aria-hidden="true"
+                />
                 <span className="font-serif text-[44px] leading-none font-normal tabular-nums text-[#123E68]">
                   {step.number}
                 </span>
@@ -49,7 +67,12 @@ export function ProcessSection() {
 
       {/* Champagne-Gold Brand Statement */}
       <section className="bg-white px-4 pb-10 md:px-8 md:pb-16">
-        <div className="mx-auto max-w-[1360px] bg-[#F2E8D5] px-7 py-16 text-[#164B7E] md:px-16 md:py-20">
+        <div
+          ref={quoteRef}
+          className={`corp-reveal mx-auto max-w-[1360px] bg-[#F2E8D5] px-7 py-16 text-[#164B7E] md:px-16 md:py-20 ${
+            quoteInView ? 'is-visible' : ''
+          }`}
+        >
           <div className="mx-auto max-w-4xl text-center">
             <p className="mb-4 text-[12px] font-medium tracking-[0.16em] text-[#164B7E]/70 uppercase">
               + Addis Ababa Ground Partner

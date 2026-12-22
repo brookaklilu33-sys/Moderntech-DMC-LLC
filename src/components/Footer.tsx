@@ -1,20 +1,30 @@
-import { COMPANY_CONTACT, MEDIA_ASSETS } from '../data/content';
+import { COMPANY_CONTACT, IMAGE_META, MEDIA_ASSETS } from '../data/content';
+import { useInView } from '../hooks/useInView';
 
 interface FooterProps {
   onOpenPrivacy: () => void;
 }
 
 export function Footer({ onOpenPrivacy }: FooterProps) {
+  const { ref: footerRef, inView } = useInView<HTMLDivElement>(0.08);
+
   return (
     <footer className="bg-[#164B7E] pt-20 pb-10 text-white">
-      <div className="mx-auto max-w-[1360px] px-6 md:px-10">
+      <div
+        ref={footerRef}
+        className={`corp-reveal mx-auto max-w-[1360px] px-6 md:px-10 ${
+          inView ? 'is-visible' : ''
+        }`}
+      >
         <div className="grid gap-12 border-b border-white/12 pb-16 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <img
               src={MEDIA_ASSETS.logoStacked}
               alt="Moderntech DMC"
+              width={IMAGE_META.logoStacked.width}
+              height={IMAGE_META.logoStacked.height}
               className="h-20 w-auto object-contain mix-blend-lighten"
-              loading="eager"
+              loading="lazy"
               decoding="async"
             />
             <p className="mt-6 max-w-xs text-[14px] leading-[1.7] text-white/70">

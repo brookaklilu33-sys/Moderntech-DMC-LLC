@@ -161,19 +161,271 @@
   transform: scaleX(1);
 }
 
+/* Shimmering loading skeleton states (light & dark surfaces) */
+@keyframes skeletonShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer-light {
+  background-image: linear-gradient(
+    90deg,
+    #e3ecf5 0%,
+    #f2f7fc 42%,
+    #ffffff 50%,
+    #f2f7fc 58%,
+    #e3ecf5 100%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.65s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.skeleton-shimmer-dark {
+  background-image: linear-gradient(
+    90deg,
+    #0f3559 0%,
+    #184a78 44%,
+    #215c92 50%,
+    #184a78 56%,
+    #0f3559 100%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.65s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Subtle executive radar pulse for active map marker */
+@keyframes pinPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+.animate-pin-pulse {
+  animation: pinPulse 2.1s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+/* Cohesive corporate reveal utilities */
+.corp-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.corp-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.corp-reveal-subtle {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.corp-reveal-subtle.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.corp-rule-draw {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.corp-rule-draw.is-visible {
+  transform: scaleX(1);
+}
+
+.corp-card-lift {
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+.corp-card-lift:hover {
+  transform: translateY(-4px);
+}
+
+/* Brand logo entrance and subtle metallic gold sweep */
+@keyframes logoEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes logoSheenSweep {
+  0%, 62% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-18deg);
+  }
+}
+
+@keyframes logoGoldGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(214, 173, 97, 0), 0 0 0 rgba(214, 173, 97, 0);
+  }
+  50% {
+    box-shadow: 0 0 0 1px rgba(214, 173, 97, 0.35), 0 6px 20px rgba(214, 173, 97, 0.22);
+  }
+}
+
+.animate-logo-enter {
+  animation: logoEnter 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.logo-sheen {
+  position: relative;
+  overflow: hidden;
+  animation: logoEnter 0.75s cubic-bezier(0.16, 1, 0.3, 1) both, logoGoldGlow 4.8s ease-in-out 1.2s infinite;
+}
+
+.logo-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(245, 236, 217, 0.34) 50%,
+    transparent 100%
+  );
+  transform: translateX(-140%) skewX(-18deg);
+  animation: logoSheenSweep 5.6s cubic-bezier(0.22, 1, 0.36, 1) 0.9s infinite;
+  pointer-events: none;
+}
+
+/* Ecosystem orbital rings, flowing connectors & ambient drift */
+@keyframes orbitSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbitReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes dashFlow {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ambientDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate3d(18px, -14px, 0) scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes kpiShimmer {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scaleX(0.4);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+.animate-orbit-slow {
+  animation: orbitSlow 34s linear infinite;
+}
+
+.animate-orbit-reverse {
+  animation: orbitReverse 24s linear infinite;
+}
+
+.animate-dash-flow {
+  animation: dashFlow 2.6s linear infinite;
+}
+
+.animate-ambient-drift {
+  animation: ambientDrift 11s ease-in-out infinite;
+}
+
+.animate-kpi-bar {
+  transform-origin: left;
+  animation: kpiShimmer 4.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-in-up,
   .animate-hex-float-a,
   .animate-hex-float-b,
   .animate-center-hex,
-  .animate-plane-glide {
+  .animate-plane-glide,
+  .animate-pin-pulse,
+  .skeleton-shimmer-light,
+  .skeleton-shimmer-dark,
+  .animate-logo-enter,
+  .logo-sheen,
+  .animate-orbit-slow,
+  .animate-orbit-reverse,
+  .animate-dash-flow,
+  .animate-ambient-drift,
+  .animate-kpi-bar {
     animation: none;
     opacity: 1;
     transform: none;
     filter: none;
   }
+  .logo-sheen::after {
+    display: none;
+  }
+  .corp-reveal,
+  .corp-reveal-subtle {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .corp-rule-draw {
+    transform: scaleX(1);
+    transition: none;
+  }
   .btn-sheen::after,
-  .btn-slide-fill::before {
+  .btn-slide-fill::before,
+  .corp-card-lift {
     transition: none;
   }
   html {

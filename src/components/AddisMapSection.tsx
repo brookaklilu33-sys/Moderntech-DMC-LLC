@@ -17,6 +17,8 @@ import {
   X,
 } from 'lucide-react';
 import { ADDIS_DISTRICTS, HOTEL_NETWORK_EXAMPLES } from '../data/content';
+import { useInView } from '../hooks/useInView';
+import { ShimmerImage } from './ShimmerImage';
 
 type PinKind = 'district' | 'hotel';
 type FilterMode = 'all' | 'district' | 'hotel';
@@ -29,6 +31,10 @@ interface MapItemDef {
   searchQuery: string;
   summary: string;
   thumbnail?: string;
+  thumbnailSrcSet?: string;
+  thumbnailWidth?: number;
+  thumbnailHeight?: number;
+  thumbnailPosition?: string;
 }
 
 interface ResolvedMapPlace extends MapItemDef {
@@ -36,6 +42,8 @@ interface ResolvedMapPlace extends MapItemDef {
   lng: number;
   formattedAddress: string;
   googleMapsURI?: string;
+  livePhotoUrl?: string;
+  photoAttribution?: string;
 }
 
 interface SearchSelection {
@@ -44,6 +52,7 @@ interface SearchSelection {
   lng: number;
   formattedAddress: string;
   googleMapsURI?: string;
+  livePhotoUrl?: string;
 }
 
 interface PredictionItem {
@@ -61,6 +70,11 @@ const ALL_MAP_ITEMS: MapItemDef[] = [
     category: d.category,
     searchQuery: d.searchQuery,
     summary: d.summary,
+    thumbnail: d.image,
+    thumbnailSrcSet: d.imageSrcSet,
+    thumbnailWidth: d.imageWidth,
+    thumbnailHeight: d.imageHeight,
+    thumbnailPosition: d.imagePosition,
   })),
   ...HOTEL_NETWORK_EXAMPLES.map((h) => ({
     id: `hotel-${h.id}`,
@@ -70,6 +84,10 @@ const ALL_MAP_ITEMS: MapItemDef[] = [
     searchQuery: h.googlePlacesQuery || `${h.name}, ${h.district}`,
     summary: h.description,
     thumbnail: h.image,
+    thumbnailSrcSet: h.imageSrcSet,
+    thumbnailWidth: h.imageWidth,
+    thumbnailHeight: h.imageHeight,
+    thumbnailPosition: h.imagePosition,
   })),
 ];
 
@@ -96,12 +114,16 @@ function buildMapsSearchUrl(query: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 
-function AddisMapCanvas() {
+function AddisMapCanvas({
+  externalSelectRequest,
+}: {
+  externalSelectRequest: { id: string; stamp: number } | null;
+}) {
   const map = useMap();
   const placesLib = useMapsLibrary('places');
 
   const [filterMode, setFilterMode] = useState<FilterMode>('all');
-  const [selectedId, setSelectedId] = useState<string>('bole-airport');
+  const [selectedId, setSelectedId] = useState<string>('hotel-sheraton-addis');
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [resolvedMap, setResolvedMap] = useState<Record<string, ResolvedMapPlace>>({});
   const [loadingItemId, setLoadingItemId] = useState<string | null>(null);
@@ -208,13 +230,12 @@ function AddisMapCanvas() {
     };
   }, [placesLib, searchInput, quotaReached]);
 
-  // On-demand single lookup (0 automatic API calls on page load!)
+  // On-demand single lookup with real Places photo for districts (0 automatic calls on load!)
   const handleSelectItem = async (item: MapItemDef) => {
     setSelectedId(item.id);
     setSearchSelection(null);
     setSearchError(null);
 
-    // Already resolved in this visit — 0 extra API calls
     const cached = resolvedMap[item.id];
     if (cached) {
       if (map) {
@@ -231,15 +252,32 @@ function AddisMapCanvas() {
 
     setLoadingItemId(item.id);
     try {
+      const requestFields = item.thumbnail
+        ? ['id', 'displayName', 'location', 'formattedAddress', 'googleMapsURI']
+        : ['id', 'displayName', 'location', 'formattedAddress', 'googleMapsURI', 'photos'];
+
       const { places } = await placesLib.Place.searchByText({
         textQuery: item.searchQuery,
-        fields: ['id', 'displayName', 'location', 'formattedAddress', 'googleMapsURI'],
+        fields: requestFields,
         region: 'et',
         maxResultCount: 1,
       });
 
       const place = places?.[0];
       if (place?.location) {
+        let livePhotoUrl: string | undefined;
+        let photoAttribution: string | undefined;
+        if (!item.thumbnail && place.photos && place.photos.length > 0) {
+          const firstPhoto = place.photos[0];
+          try {
+            livePhotoUrl = firstPhoto.getURI({ maxWidth: 480, maxHeight: 280 });
+            const author = firstPhoto.authorAttributions?.[0]?.displayName;
+            if (author) photoAttribution = `Photo: ${author}`;
+          } catch {
+            livePhotoUrl = undefined;
+          }
+        }
+
         const resolved: ResolvedMapPlace = {
           ...item,
           lat: place.location.lat(),
@@ -247,6 +285,8 @@ function AddisMapCanvas() {
           formattedAddress:
             place.formattedAddress || place.displayName || item.name,
           googleMapsURI: place.googleMapsURI || undefined,
+          livePhotoUrl,
+          photoAttribution,
         };
         setResolvedMap((prev) => ({ ...prev, [item.id]: resolved }));
         setActiveInfoId(resolved.id);
@@ -268,6 +308,17 @@ function AddisMapCanvas() {
     }
   };
 
+  // Allow quick-jump real hotel strip cards below/above the map to focus pins directly
+  useEffect(() => {
+    if (!externalSelectRequest || !placesLib) return;
+    const target = ALL_MAP_ITEMS.find((i) => i.id === externalSelectRequest.id);
+    if (target) {
+      setFilterMode('all');
+      void handleSelectItem(target);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [externalSelectRequest?.stamp, placesLib]);
+
   const handleSelectPrediction = async (item: PredictionItem) => {
     const prediction = item.suggestion.placePrediction;
     if (!prediction) return;
@@ -277,10 +328,18 @@ function AddisMapCanvas() {
     try {
       const place = prediction.toPlace();
       await place.fetchFields({
-        fields: ['displayName', 'location', 'formattedAddress', 'googleMapsURI'],
+        fields: ['displayName', 'location', 'formattedAddress', 'googleMapsURI', 'photos'],
       });
       sessionTokenRef.current = null;
       if (place.location) {
+        let livePhotoUrl: string | undefined;
+        if (place.photos && place.photos.length > 0) {
+          try {
+            livePhotoUrl = place.photos[0].getURI({ maxWidth: 480, maxHeight: 280 });
+          } catch {
+            livePhotoUrl = undefined;
+          }
+        }
         const nextSelection: SearchSelection = {
           name: place.displayName || item.mainText,
           lat: place.location.lat(),
@@ -288,6 +347,7 @@ function AddisMapCanvas() {
           formattedAddress:
             place.formattedAddress || item.secondaryText || 'Addis Ababa',
           googleMapsURI: place.googleMapsURI || undefined,
+          livePhotoUrl,
         };
         setActiveInfoId(null);
         setSearchSelection(nextSelection);
@@ -310,13 +370,13 @@ function AddisMapCanvas() {
 
   return (
     <div className="grid gap-8 lg:grid-cols-12 lg:items-stretch">
-      {/* Left rail: search, filters, and zero-quota-friendly Addis directory */}
-      <div className="flex flex-col bg-white p-6 shadow-[0_10px_30px_rgba(18,62,104,0.06)] lg:col-span-4 lg:h-[620px]">
+      {/* Left rail: search, filters, and visual Addis directory */}
+      <div className="flex flex-col border border-[#123E68]/10 bg-white p-6 shadow-[0_12px_36px_rgba(18,62,104,0.07)] lg:col-span-4 lg:h-[620px]">
         <div className="relative mb-5">
           <label htmlFor="addis-venue-search" className="sr-only">
             Search hotels, venues, or landmarks in Addis Ababa
           </label>
-          <div className="relative flex items-center border border-[#123E68]/18 bg-[#F7F9FC] focus-within:border-[#164B7E]">
+          <div className="relative flex items-center border border-[#123E68]/18 bg-[#F7F9FC] transition-colors focus-within:border-[#164B7E] focus-within:bg-white">
             <Search
               className="ml-3.5 h-4 w-4 shrink-0 text-[#1B527D]"
               aria-hidden="true"
@@ -348,9 +408,13 @@ function AddisMapCanvas() {
           </div>
 
           {searchLoading && (
-            <p className="mt-2 text-[12px] text-[#123E68]/60">
+            <div className="mt-2.5 flex items-center gap-2 text-[12px] text-[#123E68]/60">
+              <span
+                className="inline-block h-2 w-2 animate-pulse rounded-full bg-[#D6AD61]"
+                aria-hidden="true"
+              />
               Searching Addis Ababa...
-            </p>
+            </div>
           )}
           {searchError && (
             <p className="mt-2 text-[12px] text-amber-800">{searchError}</p>
@@ -359,7 +423,7 @@ function AddisMapCanvas() {
           {predictions.length > 0 && (
             <ul
               role="listbox"
-              className="absolute inset-x-0 top-[50px] z-30 border border-[#123E68]/15 bg-white shadow-xl"
+              className="animate-fade-in-up absolute inset-x-0 top-[50px] z-30 border border-[#123E68]/15 bg-white shadow-xl"
             >
               {predictions.map((item) => (
                 <li
@@ -424,20 +488,26 @@ function AddisMapCanvas() {
                 }`}
               >
                 {tab.label}
-                {active && (
-                  <span className="absolute inset-x-0 bottom-0 h-[2px] bg-[#D6AD61]" />
-                )}
+                <span
+                  className={`absolute inset-x-0 bottom-0 h-[2px] origin-left bg-[#D6AD61] transition-transform duration-300 ${
+                    active ? 'scale-x-100' : 'scale-x-0'
+                  }`}
+                  aria-hidden="true"
+                />
               </button>
             );
           })}
         </div>
 
-        {/* Scrollable directory */}
+        {/* Scrollable directory with real hotel thumbnails & shimmering skeletons */}
         <div className="min-h-0 flex-1 divide-y divide-[#123E68]/10 overflow-y-auto pr-1">
           {visibleDefs.map((item, idx) => {
             const isSelected = item.id === selectedId && !searchSelection;
             const isHotel = item.kind === 'hotel';
             const isLoading = loadingItemId === item.id;
+            const resolvedThumb = resolvedMap[item.id]?.livePhotoUrl;
+            const displayThumb = item.thumbnail ?? resolvedThumb;
+
             return (
               <button
                 key={item.id}
@@ -445,40 +515,73 @@ function AddisMapCanvas() {
                 onClick={() => void handleSelectItem(item)}
                 onMouseEnter={() => setHoveredId(item.id)}
                 onMouseLeave={() => setHoveredId(null)}
-                className={`flex w-full cursor-pointer items-center justify-between gap-3 py-3 text-left transition-colors ${
+                className={`group relative flex w-full cursor-pointer items-center justify-between gap-3 px-1.5 py-2.5 text-left transition-all duration-200 hover:bg-[#F7F9FC] ${
                   isSelected
-                    ? 'text-[#164B7E]'
-                    : 'text-[#123E68]/78 hover:text-[#164B7E]'
+                    ? 'bg-[#F3F7FB] text-[#164B7E]'
+                    : 'text-[#123E68]/80 hover:text-[#164B7E]'
                 }`}
               >
-                <div className="flex min-w-0 items-center gap-3">
-                  <span
-                    className={`flex h-6 w-6 shrink-0 items-center justify-center text-[10px] font-semibold ${
-                      isHotel
-                        ? 'bg-[#D6AD61] text-[#123E68]'
-                        : isSelected
-                          ? 'bg-[#123E68] text-white'
-                          : 'bg-[#164B7E]/12 text-[#164B7E]'
-                    }`}
-                  >
-                    {isHotel ? (
-                      <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    ) : (
-                      String(idx + 1).padStart(2, '0')
-                    )}
-                  </span>
+                <span
+                  className={`absolute inset-y-1.5 left-0 w-[2px] bg-[#D6AD61] transition-opacity duration-200 ${
+                    isSelected ? 'opacity-100' : 'opacity-0'
+                  }`}
+                  aria-hidden="true"
+                />
+                <div className="flex min-w-0 items-center gap-3 pl-1">
+                  {displayThumb ? (
+                    <div
+                      className={`h-12 w-16 shrink-0 overflow-hidden border bg-[#E3ECF5] transition-colors duration-300 ${
+                        isSelected
+                          ? 'border-[#D6AD61] shadow-[0_4px_12px_rgba(214,173,97,0.28)]'
+                          : 'border-[#123E68]/12 group-hover:border-[#D6AD61]/70'
+                      }`}
+                    >
+                      <ShimmerImage
+                        src={displayThumb}
+                        srcSet={item.thumbnail ? item.thumbnailSrcSet : undefined}
+                        sizes="64px"
+                        width={item.thumbnailWidth ?? 128}
+                        height={item.thumbnailHeight ?? 96}
+                        alt={item.name}
+                        shimmerTone="light"
+                        className={`object-cover transition-transform duration-500 ease-out group-hover:scale-110 ${
+                          item.thumbnailPosition ?? 'object-center'
+                        }`}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
+                  ) : (
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center text-[10.5px] font-semibold transition-colors ${
+                        isHotel
+                          ? 'bg-[#D6AD61] text-[#123E68]'
+                          : isSelected
+                            ? 'bg-[#123E68] text-white'
+                            : 'bg-[#164B7E]/10 text-[#164B7E] group-hover:bg-[#164B7E]/18'
+                      }`}
+                    >
+                      {isHotel ? (
+                        <Building2 className="h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        String(idx + 1).padStart(2, '0')
+                      )}
+                    </span>
+                  )}
                   <div className="min-w-0">
-                    <p className="truncate font-serif text-[19px] leading-tight font-medium">
+                    <p className="truncate font-serif text-[18px] leading-tight font-medium">
                       {item.name}
                     </p>
-                    <p className="truncate text-[10.5px] tracking-[0.06em] text-[#123E68]/52 uppercase">
-                      {isLoading ? 'Locating on map…' : item.category}
+                    <p className="truncate text-[10px] tracking-[0.06em] text-[#123E68]/52 uppercase">
+                      {isLoading ? 'Locating & loading photo…' : item.category}
                     </p>
                   </div>
                 </div>
                 <span
-                  className={`h-px shrink-0 transition-all duration-200 ${
-                    isSelected ? 'w-6 bg-[#D6AD61]' : 'w-2.5 bg-[#123E68]/20'
+                  className={`h-px shrink-0 transition-all duration-300 ${
+                    isSelected
+                      ? 'w-5 bg-[#D6AD61]'
+                      : 'w-2 bg-[#123E68]/20 group-hover:w-3.5 group-hover:bg-[#164B7E]'
                   }`}
                   aria-hidden="true"
                 />
@@ -499,7 +602,7 @@ function AddisMapCanvas() {
                   href={buildAirportDirectionsByQuery(selectedDef.searchQuery)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-semibold text-[#164B7E] hover:text-[#B88D3E] hover:underline"
+                  className="inline-flex items-center gap-1 font-semibold text-[#164B7E] transition-colors hover:text-[#B88D3E] hover:underline"
                 >
                   <Navigation className="h-3 w-3" aria-hidden="true" />
                   From Bole Airport
@@ -509,7 +612,7 @@ function AddisMapCanvas() {
                 href={buildMapsSearchUrl(selectedDef.searchQuery)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-semibold text-[#123E68]/75 hover:text-[#164B7E] hover:underline"
+                className="inline-flex items-center gap-1 font-semibold text-[#123E68]/75 transition-colors hover:text-[#164B7E] hover:underline"
               >
                 Open in Google Maps
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -520,11 +623,11 @@ function AddisMapCanvas() {
       </div>
 
       {/* Live Google Map */}
-      <div className="relative h-[480px] w-full overflow-hidden border border-[#123E68]/15 bg-white shadow-[0_10px_30px_rgba(18,62,104,0.06)] lg:col-span-8 lg:h-[620px]">
+      <div className="relative h-[480px] w-full overflow-hidden border border-[#123E68]/15 bg-[#E3ECF5] shadow-[0_12px_36px_rgba(18,62,104,0.07)] lg:col-span-8 lg:h-[620px]">
         <button
           type="button"
           onClick={resetCityView}
-          className="absolute top-3 right-3 z-20 inline-flex cursor-pointer items-center gap-1.5 border border-[#123E68]/20 bg-white/95 px-3 py-2 text-[11px] font-semibold tracking-[0.08em] text-[#123E68] uppercase shadow-md backdrop-blur-sm transition-colors hover:bg-[#164B7E] hover:text-white"
+          className="absolute top-3 right-3 z-20 inline-flex cursor-pointer items-center gap-1.5 border border-[#123E68]/20 bg-white/95 px-3 py-2 text-[11px] font-semibold tracking-[0.08em] text-[#123E68] uppercase shadow-md backdrop-blur-sm transition-all duration-200 hover:bg-[#164B7E] hover:text-white active:scale-[0.98]"
         >
           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
           Reset View
@@ -578,26 +681,34 @@ function AddisMapCanvas() {
                   onMouseLeave={() => setHoveredId(null)}
                 >
                   {showLabel && (
-                    <span className="mb-1 whitespace-nowrap border border-[#123E68]/20 bg-[#123E68] px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg">
+                    <span className="animate-fade-in-up mb-1.5 whitespace-nowrap border border-[#123E68]/20 bg-[#123E68] px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg">
                       {place.name}
                     </span>
                   )}
-                  <div
-                    className={`flex h-8 w-8 items-center justify-center rounded-full border-2 shadow-md transition-transform duration-150 ${
-                      isSelected
-                        ? 'scale-115 border-[#123E68] bg-[#D6AD61] text-[#123E68]'
-                        : isHotel
-                          ? 'border-white bg-[#D6AD61] text-[#123E68] hover:scale-110'
-                          : 'border-white bg-[#164B7E] text-white hover:scale-110'
-                    }`}
-                  >
-                    {isHotel ? (
-                      <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    ) : (
-                      <span className="font-mono text-[10px] font-bold">
-                        {idx + 1}
-                      </span>
+                  <div className="relative flex items-center justify-center">
+                    {isSelected && (
+                      <span
+                        className="animate-pin-pulse pointer-events-none absolute h-8 w-8 rounded-full bg-[#D6AD61]"
+                        aria-hidden="true"
+                      />
                     )}
+                    <div
+                      className={`relative flex h-8 w-8 items-center justify-center rounded-full border-2 shadow-md transition-transform duration-200 ${
+                        isSelected
+                          ? 'scale-115 border-[#123E68] bg-[#D6AD61] text-[#123E68]'
+                          : isHotel
+                            ? 'border-white bg-[#D6AD61] text-[#123E68] hover:scale-110'
+                            : 'border-white bg-[#164B7E] text-white hover:scale-110'
+                      }`}
+                    >
+                      {isHotel ? (
+                        <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : (
+                        <span className="font-mono text-[10px] font-bold">
+                          {idx + 1}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
               </AdvancedMarker>
@@ -611,11 +722,17 @@ function AddisMapCanvas() {
               zIndex={70}
             >
               <div className="flex flex-col items-center">
-                <span className="mb-1 whitespace-nowrap border border-[#164B7E] bg-[#F5ECD9] px-2.5 py-1 text-[11px] font-semibold text-[#123E68] shadow-md">
+                <span className="animate-fade-in-up mb-1.5 whitespace-nowrap border border-[#164B7E] bg-[#F5ECD9] px-2.5 py-1 text-[11px] font-semibold text-[#123E68] shadow-md">
                   {searchSelection.name}
                 </span>
-                <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#164B7E] bg-[#F5ECD9] text-[#123E68] shadow-md">
-                  <Search className="h-3.5 w-3.5" aria-hidden="true" />
+                <div className="relative flex items-center justify-center">
+                  <span
+                    className="animate-pin-pulse pointer-events-none absolute h-8 w-8 rounded-full bg-[#164B7E]"
+                    aria-hidden="true"
+                  />
+                  <div className="relative flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#164B7E] bg-[#F5ECD9] text-[#123E68] shadow-md">
+                    <Search className="h-3.5 w-3.5" aria-hidden="true" />
+                  </div>
                 </div>
               </div>
             </AdvancedMarker>
@@ -627,16 +744,33 @@ function AddisMapCanvas() {
               pixelOffset={[0, -34]}
               onCloseClick={() => setActiveInfoId(null)}
             >
-              <div className="max-w-[270px] overflow-hidden text-[#123E68]">
-                {activeResolved.thumbnail && (
-                  <div className="-mx-2 -mt-2 mb-2.5 aspect-[16/9] overflow-hidden bg-[#DDE7F2]">
-                    <img
-                      src={activeResolved.thumbnail}
+              <div className="animate-fade-in-up max-w-[270px] overflow-hidden text-[#123E68]">
+                {(activeResolved.thumbnail || activeResolved.livePhotoUrl) && (
+                  <div className="-mx-2 -mt-2 mb-2.5 aspect-[16/9] overflow-hidden bg-[#E3ECF5]">
+                    <ShimmerImage
+                      src={activeResolved.thumbnail ?? activeResolved.livePhotoUrl ?? ''}
+                      srcSet={
+                        activeResolved.thumbnail
+                          ? activeResolved.thumbnailSrcSet
+                          : undefined
+                      }
+                      sizes="270px"
+                      width={activeResolved.thumbnailWidth ?? 480}
+                      height={activeResolved.thumbnailHeight ?? 270}
                       alt={activeResolved.name}
-                      className="h-full w-full object-cover object-center"
+                      shimmerTone="light"
+                      className={`object-cover ${
+                        activeResolved.thumbnailPosition ?? 'object-center'
+                      }`}
+                      loading="eager"
                       decoding="async"
                     />
                   </div>
+                )}
+                {activeResolved.photoAttribution && !activeResolved.thumbnail && (
+                  <p className="-mt-1.5 mb-1.5 text-[9.5px] text-[#123E68]/45">
+                    {activeResolved.photoAttribution}
+                  </p>
                 )}
                 <p className="text-[10.5px] font-semibold tracking-[0.1em] text-[#B88D3E] uppercase">
                   {activeResolved.category}
@@ -686,7 +820,21 @@ function AddisMapCanvas() {
               pixelOffset={[0, -34]}
               onCloseClick={() => setSearchSelection(null)}
             >
-              <div className="max-w-[260px] p-0.5 text-[#123E68]">
+              <div className="animate-fade-in-up max-w-[260px] p-0.5 text-[#123E68]">
+                {searchSelection.livePhotoUrl && (
+                  <div className="-mx-2 -mt-2 mb-2.5 aspect-[16/9] overflow-hidden bg-[#E3ECF5]">
+                    <ShimmerImage
+                      src={searchSelection.livePhotoUrl}
+                      width={480}
+                      height={270}
+                      alt={searchSelection.name}
+                      shimmerTone="light"
+                      className="object-cover object-center"
+                      loading="eager"
+                      decoding="async"
+                    />
+                  </div>
+                )}
                 <p className="text-[10.5px] font-semibold tracking-[0.1em] text-[#B88D3E] uppercase">
                   Addis Ababa Location
                 </p>
@@ -732,7 +880,12 @@ function AddisMapCanvas() {
 export function AddisMapSection() {
   const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined;
   const sectionRef = useRef<HTMLElement | null>(null);
+  const { ref: revealRef, inView } = useInView<HTMLDivElement>(0.1);
   const [shouldLoadMap, setShouldLoadMap] = useState(false);
+  const [externalSelectRequest, setExternalSelectRequest] = useState<{
+    id: string;
+    stamp: number;
+  } | null>(null);
 
   // Lazy-load Google Maps only when the visitor scrolls near this section
   useEffect(() => {
@@ -755,14 +908,23 @@ export function AddisMapSection() {
     return () => observer.disconnect();
   }, [apiKey, shouldLoadMap]);
 
+  const handleQuickHotelPin = (hotelId: string) => {
+    setShouldLoadMap(true);
+    setExternalSelectRequest({ id: `hotel-${hotelId}`, stamp: Date.now() });
+  };
+
   return (
     <section
       ref={sectionRef}
       id="addis-ababa"
       className="bg-[#F3F7FB] py-24 text-[#123E68] md:py-32"
     >
-      <div className="mx-auto max-w-[1360px] px-6 md:px-10">
-        <div className="mb-12 grid gap-8 lg:grid-cols-12 lg:items-end">
+      <div ref={revealRef} className="mx-auto max-w-[1360px] px-6 md:px-10">
+        <div
+          className={`corp-reveal mb-10 grid gap-8 lg:grid-cols-12 lg:items-end ${
+            inView ? 'is-visible' : ''
+          }`}
+        >
           <div className="lg:col-span-7">
             <p className="mb-5 text-[12px] font-medium tracking-[0.16em] text-[#1B527D] uppercase">
               + Addis Ababa Destination Map
@@ -777,50 +939,101 @@ export function AddisMapSection() {
           <p className="max-w-md text-[15px] leading-[1.72] text-[#123E68]/75 lg:col-span-5 lg:justify-self-end">
             Explore Bole International Airport, flagship partner hotels, UNECA,
             Kazanchis, Meskel Square, and the Addis International Convention Centre.
-            Click any location to pin it on the map or launch live driving directions.
+            Click any property card or location to pin it with live imagery and directions.
           </p>
         </div>
 
-        {apiKey ? (
-          shouldLoadMap ? (
-            <APIProvider
-              apiKey={apiKey}
-              language="en"
-              region="ET"
-              libraries={['places', 'marker']}
+        {/* Real Addis Ababa Hotel Photo Quick-Pin Strip */}
+        <div className="mb-8 grid grid-cols-2 gap-4 md:grid-cols-4">
+          {HOTEL_NETWORK_EXAMPLES.map((hotel, idx) => (
+            <button
+              key={hotel.id}
+              type="button"
+              onClick={() => handleQuickHotelPin(hotel.id)}
+              className={`corp-reveal corp-card-lift group flex cursor-pointer flex-col overflow-hidden border border-[#123E68]/10 bg-white text-left hover:border-[#D6AD61] ${
+                inView ? 'is-visible' : ''
+              }`}
+              style={{ transitionDelay: `${inView ? 80 + idx * 70 : 0}ms` }}
             >
-              <AddisMapCanvas />
-            </APIProvider>
+              <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#E3ECF5]">
+                <ShimmerImage
+                  src={hotel.image ?? ''}
+                  srcSet={hotel.imageSrcSet}
+                  sizes="(max-width: 767px) 50vw, 25vw"
+                  width={hotel.imageWidth}
+                  height={hotel.imageHeight}
+                  alt={hotel.imageAlt}
+                  shimmerTone="light"
+                  className={`object-cover transition-transform duration-500 group-hover:scale-105 ${
+                    hotel.imagePosition ?? 'object-center'
+                  }`}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <div className="flex items-center justify-between gap-2 px-3 py-2.5">
+                <div className="min-w-0">
+                  <p className="truncate font-serif text-[16px] leading-tight font-medium text-[#123E68] group-hover:text-[#25689C]">
+                    {hotel.name}
+                  </p>
+                  <p className="truncate text-[10px] tracking-[0.06em] text-[#B88D3E] uppercase">
+                    Pin on map
+                  </p>
+                </div>
+                <MapPin
+                  className="h-3.5 w-3.5 shrink-0 text-[#164B7E]/65 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:text-[#B88D3E]"
+                  aria-hidden="true"
+                />
+              </div>
+            </button>
+          ))}
+        </div>
+
+        <div
+          className={`corp-reveal ${inView ? 'is-visible' : ''}`}
+          style={{ transitionDelay: '200ms' }}
+        >
+          {apiKey ? (
+            shouldLoadMap ? (
+              <APIProvider
+                apiKey={apiKey}
+                language="en"
+                region="ET"
+                libraries={['places', 'marker']}
+              >
+                <AddisMapCanvas externalSelectRequest={externalSelectRequest} />
+              </APIProvider>
+            ) : (
+              <div className="skeleton-shimmer-light flex h-[520px] flex-col items-center justify-center border border-[#123E68]/15 p-10 text-center">
+                <p className="font-serif text-2xl text-[#123E68]">
+                  Addis Ababa Interactive Map
+                </p>
+                <p className="mt-2 max-w-md text-[14px] text-[#123E68]/68">
+                  Map loads automatically as you scroll into view to keep response times
+                  fast and preserve API quota.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setShouldLoadMap(true)}
+                  className="btn-sheen mt-6 cursor-pointer bg-[#164B7E] px-6 py-3 text-[12px] font-semibold tracking-[0.12em] text-white uppercase transition-colors hover:bg-[#123E68]"
+                >
+                  Load Map Now
+                </button>
+              </div>
+            )
           ) : (
-            <div className="flex h-[520px] flex-col items-center justify-center border border-[#123E68]/15 bg-white p-10 text-center">
+            <div className="border border-[#123E68]/15 bg-white p-10 text-center">
               <p className="font-serif text-2xl text-[#123E68]">
                 Addis Ababa Interactive Map
               </p>
-              <p className="mt-2 max-w-md text-[14px] text-[#123E68]/68">
-                Map loads automatically as you scroll into view to keep response times
-                fast and preserve API quota.
+              <p className="mt-2 text-[14px] text-[#123E68]/70">
+                Google Maps API key is not configured in this environment. Enable
+                Google Maps Platform to explore Addis Ababa conference districts and
+                hotels.
               </p>
-              <button
-                type="button"
-                onClick={() => setShouldLoadMap(true)}
-                className="mt-6 cursor-pointer bg-[#164B7E] px-6 py-3 text-[12px] font-semibold tracking-[0.12em] text-white uppercase transition-colors hover:bg-[#123E68]"
-              >
-                Load Map Now
-              </button>
             </div>
-          )
-        ) : (
-          <div className="border border-[#123E68]/15 bg-white p-10 text-center">
-            <p className="font-serif text-2xl text-[#123E68]">
-              Addis Ababa Interactive Map
-            </p>
-            <p className="mt-2 text-[14px] text-[#123E68]/70">
-              Google Maps API key is not configured in this environment. Enable
-              Google Maps Platform to explore Addis Ababa conference districts and
-              hotels.
-            </p>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </section>
   );

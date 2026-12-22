@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { FLEET_CATEGORIES } from '../data/content';
 import { useInView } from '../hooks/useInView';
+import { ShimmerImage } from './ShimmerImage';
 
 interface FleetSectionProps {
   onRequestVehicle: (inquiryServiceLabel: string) => void;
@@ -9,6 +10,8 @@ interface FleetSectionProps {
 export function FleetSection({ onRequestVehicle }: FleetSectionProps) {
   const [featured, ...others] = FLEET_CATEGORIES;
   const { ref: headingRef, inView: headingInView } = useInView<HTMLHeadingElement>(0.25);
+  const { ref: featuredRef, inView: featuredInView } = useInView<HTMLElement>(0.15);
+  const { ref: gridRef, inView: gridInView } = useInView<HTMLDivElement>(0.12);
 
   return (
     <section
@@ -48,7 +51,12 @@ export function FleetSection({ onRequestVehicle }: FleetSectionProps) {
             </h2>
           </div>
 
-          <div className="lg:col-span-5">
+          <div
+            className={`corp-reveal-subtle lg:col-span-5 ${
+              headingInView ? 'is-visible' : ''
+            }`}
+            style={{ transitionDelay: '180ms' }}
+          >
             <p className="text-[16px] leading-[1.7] text-white/82">
               Competitive fleet sourcing. Professional drivers. Transportation arranged
               around your schedule — from individual executive sedans and flagship Toyota
@@ -58,15 +66,25 @@ export function FleetSection({ onRequestVehicle }: FleetSectionProps) {
         </div>
 
         {/* Flagship 01: Toyota Land Cruiser */}
-        <article className="mt-14 grid gap-8 border-b border-white/15 pb-14 lg:grid-cols-12 lg:items-center">
+        <article
+          ref={featuredRef}
+          className={`corp-reveal mt-14 grid gap-8 border-b border-white/15 pb-14 lg:grid-cols-12 lg:items-center ${
+            featuredInView ? 'is-visible' : ''
+          }`}
+        >
           <div className="relative aspect-[16/10] overflow-hidden bg-[#123E68] lg:col-span-7">
-            <img
+            <ShimmerImage
               src={featured.image}
+              srcSet={featured.imageSrcSet}
+              sizes="(max-width: 1023px) 100vw, 58vw"
+              width={featured.imageWidth}
+              height={featured.imageHeight}
               alt={featured.imageAlt}
-              className={`h-full w-full object-cover transition-transform duration-700 hover:scale-[1.02] ${
+              shimmerTone="dark"
+              className={`object-cover transition-transform duration-700 hover:scale-[1.025] ${
                 featured.imagePosition ?? 'object-center'
               }`}
-              loading="eager"
+              loading="lazy"
               decoding="async"
             />
           </div>
@@ -100,29 +118,40 @@ export function FleetSection({ onRequestVehicle }: FleetSectionProps) {
             <button
               type="button"
               onClick={() => onRequestVehicle(featured.inquiryServiceLabel)}
-              className="mt-8 inline-flex cursor-pointer items-center gap-3 bg-[#D6AD61] px-7 py-3.5 text-[12px] font-semibold tracking-[0.14em] text-[#123E68] uppercase transition-colors hover:bg-[#F2E8D5]"
+              className="btn-sheen group mt-8 inline-flex cursor-pointer items-center gap-3 bg-[#D6AD61] px-7 py-3.5 text-[12px] font-semibold tracking-[0.14em] text-[#123E68] uppercase transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#F2E8D5] active:scale-[0.98]"
             >
               Request a Vehicle
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
+                aria-hidden="true"
+              />
             </button>
           </div>
         </article>
 
         {/* Categories 02 - 05 */}
-        <div className="mt-14 grid gap-x-8 gap-y-12 md:grid-cols-2">
-          {others.map((vehicle) => (
+        <div ref={gridRef} className="mt-14 grid gap-x-8 gap-y-12 md:grid-cols-2">
+          {others.map((vehicle, idx) => (
             <article
               key={vehicle.id}
-              className="group flex flex-col border-b border-white/15 pb-8"
+              className={`corp-reveal corp-card-lift group flex flex-col border-b border-white/15 pb-8 hover:border-[#D6AD61] ${
+                gridInView ? 'is-visible' : ''
+              }`}
+              style={{ transitionDelay: `${gridInView ? idx * 95 : 0}ms` }}
             >
               <div className="relative aspect-[16/10] overflow-hidden bg-[#123E68]">
-                <img
+                <ShimmerImage
                   src={vehicle.image}
+                  srcSet={vehicle.imageSrcSet}
+                  sizes="(max-width: 767px) 100vw, 50vw"
+                  width={vehicle.imageWidth}
+                  height={vehicle.imageHeight}
                   alt={vehicle.imageAlt}
-                  className={`h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03] ${
+                  shimmerTone="dark"
+                  className={`object-cover transition-transform duration-700 group-hover:scale-[1.035] ${
                     vehicle.imagePosition ?? 'object-center'
                   }`}
-                  loading="eager"
+                  loading="lazy"
                   decoding="async"
                 />
               </div>
@@ -138,7 +167,7 @@ export function FleetSection({ onRequestVehicle }: FleetSectionProps) {
                 </div>
               </div>
 
-              <h3 className="mt-3 font-serif text-[30px] leading-[1.1] font-medium text-white">
+              <h3 className="mt-3 font-serif text-[30px] leading-[1.1] font-medium text-white transition-colors group-hover:text-[#F2E8D5]">
                 {vehicle.title}
               </h3>
 
@@ -157,7 +186,10 @@ export function FleetSection({ onRequestVehicle }: FleetSectionProps) {
                   className="inline-flex cursor-pointer items-center gap-2 border-b border-[#D6AD61]/70 pb-1 text-[12px] font-semibold tracking-[0.12em] text-[#F2E8D5] uppercase transition-colors hover:border-white hover:text-white"
                 >
                   Request a Vehicle
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ArrowRight
+                    className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
                 </button>
               </div>
             </article>
